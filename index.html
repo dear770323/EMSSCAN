@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; worker-src blob:; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>救護案件審查工具 v2.1｜智慧雲端動態救護系統</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{font:15px/1.65 "Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;color:#162f43;background:#f4f7fa;--teal:#006f69;--sub:#50677a;--line:#dbe4e9;--paper:#fff;--red:#ac3437}
+body,h1,p,h2{margin:0}svg{width:19px;height:19px;vertical-align:middle;flex:none}header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1050px,92%);margin:auto}.row,button,.brand,.tools,.inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row{justify-content:space-between}
+header .wrap{min-height:72px}.brand{font-weight:700;letter-spacing:1px;font-size:17px}
+.logo{width:37px;height:37px}.secure{display:flex;align-items:center;gap:6px;color:var(--teal);font-size:13px;font-weight:600}
+button,input,select{font:inherit;font-size:14px;border:1px solid #c9d6dd;background:white;color:#263f53;min-height:42px;padding:8px 14px;border-radius:9px;max-width:100%;min-width:0}
+button,select,summary{cursor:pointer}button{font-weight:600;gap:7px;justify-content:center;transition:background .16s,box-shadow .16s}
+button:hover{background:#f1f6f8}button:disabled{opacity:.52;cursor:default}
+.primary{background:var(--teal);color:white;border-color:transparent}.primary:hover{background:#005952}
+:focus-visible{outline:3px solid #38a79d;outline-offset:3px}
+main{padding:38px 0}.intro{width:min(760px,100%);margin:clamp(14px,5vh,65px) auto 0}
+h1{font-size:clamp(25px,3.6vw,34px);letter-spacing:.02em;line-height:1.35}h2{font-size:22px}
+.center{text-align:center}.sub,small,.hint{color:var(--sub)}.sub{margin:10px 0 26px}.hint,small{font-size:13px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 20px #16354a06;overflow:hidden}
+.import{padding:20px 20px 0}
+.drop{border:1.6px dashed #89b9b6;border-radius:12px;min-height:308px;background:#f6fbfa;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:30px 10px;gap:10px}
+.drop:is(:hover,.over){background:#e9f7f3;border-color:var(--teal)}
+.fileart{width:84px;height:84px;margin-bottom:3px}
+.drop strong{font-size:20px}.drop .primary{padding:10px 26px;min-height:48px;font-size:16px;margin:7px 0 2px;box-shadow:0 3px 5px #08494614}
+.links{justify-content:center;gap:22px;padding:10px 0}
+.link{border:none;background:none;color:#265165;padding:7px 10px;font-size:14px}
+.sep{width:1px;height:17px;background:var(--line)}
+details{font-size:14px}summary{font-weight:600;color:#335468}
+#rules{max-width:760px;margin:18px auto}#rules summary{padding:9px;text-align:center}
+#rules[open],#mapping[open]{padding:16px 20px;border:1px solid var(--line);background:white;border-radius:12px}
+#rules li{padding:5px 0}ol{padding-left:24px}#rules p{margin:10px 0}
+#message{background:#fff4df;color:#814311;padding:13px 16px;border-radius:10px;white-space:pre-line;overflow-wrap:anywhere;margin:14px auto;max-width:960px}
+#busy{padding:65px 10px}progress{accent-color:var(--teal);width:min(400px,90%)}
+#file{max-width:100%;overflow-wrap:anywhere;color:var(--sub);font-size:14px;margin:4px 0}
+#top{margin-bottom:19px}.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:20px 0}.stats div{border-right:1px solid var(--line);padding:0 12%;color:var(--sub);font-size:14px}
+.stats div:last-child{border:0}.stats b{font:700 30px/1.3 "Segoe UI",sans-serif;display:block;color:#1b3849;font-variant-numeric:tabular-nums}.stats div:nth-child(3) b,.bad{color:var(--red)}.stats div:last-child b,.review{color:#93540b}
+#status{border-top:1px solid var(--line);background:#f7fcfb;padding:12px 20px;font-size:14px;color:#205b59;gap:5px}
+#status.warn{background:#fff7e7;color:#7f4900}#status button{min-height:30px;padding:1px 3px;color:inherit;text-decoration:underline;text-underline-offset:4px}
+#mapping{margin:11px 0}#mapGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px 16px;max-height:42vh;overflow:auto;margin:12px 0;padding:6px}
+#mapGrid label{font-size:13px;min-width:0}#mapGrid select{display:block;width:100%;min-height:38px;margin-top:3px;font-size:13px}
+#missing{white-space:pre-line;margin-top:8px;color:#854606}
+.tools{margin:20px 0 12px}.tools input{flex:1;min-width:160px}.tools select{padding-right:6px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:14px}
+th{background:#eaf0f4;color:#415968;font-weight:600}th,td{padding:13px 20px;overflow-wrap:anywhere;vertical-align:top}th:first-child{width:25%}td:first-child{font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums}td{border-top:1px solid #e2e9ed;padding-block:17px}
+tbody tr:hover{background:#fbfdfd}.issue{display:flex;align-items:baseline;gap:9px}.issue+.issue{margin-top:10px}
+.num{font-size:13px;color:#526775}.tag{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.8;border-radius:5px;padding:1px 7px;background:#fff0ee;margin:0 7px 3px 0}.review{background:#fff3dc}
+.cat{font-weight:600;margin-right:8px;color:#234b60}
+#empty{padding:42px 18px;text-align:center;color:#476173}.bottom{margin-top:12px;font-size:13px;color:var(--sub)}
+#pages button{min-height:35px}.more{margin-top:6px;display:flex;justify-content:center;align-items:center;gap:10px}
+#notice{position:fixed;bottom:18px;background:#122d3f;color:white;left:50%;transform:translateX(-50%);border-radius:10px;padding:11px 16px;width:max-content;max-width:92%;font-size:14px}
+@media(max-width:720px){main{padding-top:24px}.brand{font-size:14px;letter-spacing:0;gap:6px}.logo{width:30px;height:30px}.secure{font-size:12px}.secure svg{width:15px}.secure span{display:none}header .wrap{min-height:60px}.intro{margin-top:16px}.import{padding:11px 11px 0}.sub{font-size:14px;margin:10px 8px 20px}.links{gap:6px;padding:6px 0}.drop{min-height:276px}.link{font-size:13px}.stats{padding:14px 0}.stats div{font-size:12px;padding:0 2px;text-align:center}.stats b{font-size:22px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tools input{grid-column:1/3}.tools button,.tools select{width:100%;font-size:13px;padding:8px 6px}#top h1{font-size:23px}#top>div{max-width:100%}
+table,tbody,tr,td{display:block}thead{position:absolute;clip:rect(0,0,0,0)}td{border:0;padding:10px 14px}td:first-child{padding-bottom:0;color:#0b6261}td:first-child:before{content:'序號　';font-size:12px;color:var(--sub)}tr+tr{border-top:1px solid var(--line)}td:last-child{padding-bottom:16px}.issue{gap:5px}.cat{font-size:13px}.desc{display:block}.bottom{justify-content:center}#rules[open],#mapping[open]{padding:12px}.more{flex-wrap:wrap}}
+.scopes{background:#f8fafc;padding:14px 20px;display:flex;gap:18px;align-items:center;border-bottom:1px solid var(--line)}
+.scopes label{display:flex;gap:10px;align-items:center;color:var(--sub);font-size:14px;min-width:0;flex:1}
+.scopes label:nth-child(2){flex:1.45}.scopes select{flex:1;text-overflow:ellipsis}
+.scopes button{padding:4px;min-height:36px;color:var(--teal)}
+#status span{flex:1;min-width:190px;overflow-wrap:anywhere}
+#filesBox{padding:15px 20px;margin-top:14px}
+#fileList .entry{padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.entry>div:first-child{min-width:0;flex:1;overflow-wrap:anywhere}
+.entry small,td small{display:block}.entry button{min-height:34px;font-size:13px;padding:5px 10px}
+#mapTitle,#loading{overflow-wrap:anywhere}
+#message{max-height:175px;overflow:auto}
+th:first-child{width:14%}th:nth-child(2){width:26%}
+td:first-child{color:#006f69}
+td:nth-child(2){font-weight:600;font-variant-numeric:tabular-nums}
+td small{font-size:12px;font-weight:400;margin-top:4px}
+body.dragging:after{position:fixed;inset:10px;display:grid;place-items:center;background:#e4f6f3f2;color:#006f69;border:3px dashed #168577;border-radius:18px;content:'放開以匯入 CSV 檔案';font-weight:700;font-size:20px;pointer-events:none;z-index:9}
+#top>div:first-child{min-width:0;max-width:100%}
+@media(max-width:800px){
+.scopes{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px}
+.scopes label:nth-child(2){grid-row:2;grid-column:1/-1}
+.scopes label{gap:8px}
+.scopes button{font-size:13px}
+}
+@media(max-width:720px){
+td:first-child:before{content:''}td:first-child{font-size:14px;padding-bottom:0}
+td:nth-child(2){padding-top:1px;padding-bottom:2px}
+td:nth-child(2):before{content:'序號　';color:var(--sub);font-size:12px}
+#filesBox{padding:9px 12px}.entry>div:first-child{min-width:100%}
+#status{padding:10px 12px;font-size:13px}
+#top>div.inline{width:100%}#top>div.inline button{flex:1}
+}
+.num{white-space:nowrap;flex:none}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006f69"/><path d="M6 21h7l4-11 6 21 4-10h7" stroke="white" fill="none" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/></svg>智慧雲端動態救護系統</div>
+<div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>離線審查<span>・免金鑰・資料不上傳</span></div>
+</div></header>
+<main class="wrap">
+<noscript>請下載 HTML 檔並用支援 JavaScript 的瀏覽器開啟。</noscript>
+<section class="intro center" id="home">
+<h1>救護案件審查工具</h1>
+<p class="sub">一次匯入多份報表，依分隊彙整案件，按 8 類審查順序列出缺失。</p>
+<div class="box import">
+<input id="csvInput" type="file" multiple accept=".csv,text/csv" hidden>
+<div class="drop" id="dropZone">
+<svg class="fileart" viewBox="0 0 88 88" fill="none" aria-hidden="true"><circle cx="44" cy="44" r="41" fill="#dcf2ee"/><path d="M26 12h25l14 15v42q0 5-5 5H26q-5 0-5-5V17q0-5 5-5Z" fill="white" stroke="#27857f" stroke-width="2"/><path d="M50 13v12q0 3 3 3h11" fill="#a2dfd4" stroke="#27857f" stroke-width="2"/><rect x="11" y="34" width="43" height="23" rx="5" fill="#006f69"/><text x="32" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="white">CSV</text><circle cx="64" cy="64" r="16" fill="#193f54" stroke="#f6fbfa" stroke-width="3"/><path d="M64 71V57m-6 6 6-6 6 6" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<strong>將一份或多份 CSV 拖曳到這裡</strong>
+<button class="primary" id="choose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>選擇 CSV 檔案（可多選）</button>
+<small>自動辨識 UTF-8、Big5 及含 BOM 的 UTF-16</small>
+</div>
+<div class="inline links">
+<button class="link" id="loadSampleBtn"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>試用範例資料</button><i class="sep"></i>
+<button id="encBtn" class="link" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>編碼設定</button>
+</div>
+<div id="encArea" hidden style="padding-bottom:16px"><label>匯入編碼　<select id="encodingSelect"><option value="auto">自動偵測</option><option value="utf-8">UTF-8</option><option value="big5">Big5</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option></select></label></div>
+</div>
+</section>
+<div id="busy" hidden class="center" role="status"><p id="loading">正在讀取報表…</p><progress id="progress"></progress><div class="more"><button id="cancel">取消</button></div></div>
+<div id="message" hidden role="alert"></div>
+<section id="results" hidden>
+<div class="row" id="top"><div><h1>審查結果</h1><p id="file"></p></div><div class="inline"><button id="add" class="primary">＋ 追加檔案</button><button id="reuploadBtn">清除全部</button></div></div>
+<div class="box">
+<div class="scopes"><label>分隊<select id="team" aria-label="篩選分隊"></select></label><label>來源檔案<select id="source" aria-label="篩選來源檔案"></select></label><button class="link" id="all">全部顯示</button></div>
+<div class="stats"><div>案件筆數<b id="total"></b></div><div>篩出案件<b id="hits"></b></div><div>缺失項目<b id="bad"></b></div><div>待確認項目<b id="check"></b></div></div>
+<div id="status" class="row"><span id="summary"></span><button class="link" id="showMap">檔案管理與欄位對應</button></div>
+</div>
+<section id="filesBox" class="box" hidden><div class="row"><b>已匯入的檔案</b><button class="link" id="closeFiles">收合</button></div><div id="fileList"></div><p class="hint">移除檔案只會清除本次載入的資料。已匯入的檔案不會被修改。</p></section>
+<details id="mapping" hidden><summary id="mapTitle">欄位對應與檢查範圍</summary>
+<p class="hint">依表頭名稱比對，括號內為實際欄號。可手動指定後重新審查。合併在「脈搏1」的對稱紀錄不需另選欄位。未使用的補充欄可留空。</p>
+<p id="missing"></p><div id="mapGrid"></div>
+<div class="inline"><button class="primary" id="apply">套用並重新審查</button><button id="resetMap">還原自動對應</button><button id="dismiss">取消</button></div><p id="mapError" role="alert" style="color:#a33230"></p>
+</details>
+<div class="tools">
+<input type="search" id="searchInput" placeholder="搜尋序號或原因" aria-label="搜尋序號或原因">
+<select id="categoryFilter" aria-label="依審查類別篩選"><option value="0">全部類別</option></select>
+<select id="kind" aria-label="依審查結果篩選"><option value="all">所有項目</option><option value="bad">僅看缺失</option><option value="review">僅看待確認</option></select>
+<button id="copyBtn">複製結果</button><button id="exportBtn" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>匯出 CSV</button>
+</div>
+<div class="box">
+<table aria-label="篩選出的案件"><thead><tr><th>分隊</th><th>序號與來源</th><th>缺失原因</th></tr></thead><tbody id="body"></tbody></table>
+<div id="empty" hidden></div>
+</div>
+<div class="bottom row"><span id="count" aria-live="polite"></span><div id="pages" class="inline"><button id="prev">上一頁</button><span id="page"></span><button id="next">下一頁</button></div></div>
+</section>
+<details id="rules"><summary>查看 8 類審查條件與判讀方式</summary>
+<p class="hint">v2.1 離線版　程式依本機規則執行，不使用 AI 服務或 API 金鑰。可多選或拖曳 CSV，審查後繼續追加。逐筆依「分隊」欄分組，缺少分隊時標示「未填分隊」，可在檔案管理中調整欄位。內容完全相同的檔案只計一次。不同報表中的相同序號會保留並標示來源，請核對是否為重複案件。</p>
+<ol>
+<li><b>OHCA 未送醫</b>　已抵達現場、未記載到院時間時，核對加護處置、到院前患者心律及補述。僅缺一欄或另有 CPR 紀錄時，列為待確認。</li>
+<li><b>OHCA 送醫</b>　核對危急個案、AED、CPR 選項及時間、呼吸處置、氣道器材尺寸。僅有電擊相關心律描述時，請人工確認 AED 使用情形。</li>
+<li><b>病患資訊</b>　有接觸病患時間時，檢查姓名、身分證字號及住址是否空白，性別不明時核對補述。</li>
+<li><b>創傷處置</b>　已接觸且主訴有穿刺傷、骨折或脫位、挫擦傷、撕裂或切割傷、碎裂傷、斷肢、燒燙傷等，核對處置與未處置原因。</li>
+<li><b>呼吸處置</b>　送醫且超過 1 歲，兩次血氧皆低於 90%，或任一次呼吸超過 30 或低於 10 次／分，核對呼吸處置。另查器材及其流量分欄，分欄缺少時讀取處置文字。依所附操作規範第十五、十六節，鼻管 1–6、簡單型面罩 6–10、NRM 10–15、正壓給氧 15 L/min，超出範圍只提示複核。</li>
+<li><b>胸悶痛評估</b>　送醫且有胸痛、胸悶或心臟不適，核對症狀開始時間、主動脈及濕囉音評估。出勤人員含 TP 時加查心律臆斷。</li>
+<li><b>生命徵象</b>　已接觸且年滿 14 歲，收縮壓達 80 mmHg、可觸及橈動脈時，查第一筆脈搏對稱紀錄。血壓測不到時查動脈觸診，拒測時查意識。沿用舊版 OHCA 可量測值提示，僅列待確認，註明恢復循環時僅查第一筆。</li>
+<li><b>人型圖</b>　已接觸且主訴為血腫、上述創傷，或創傷導致胸痛、胸悶、背部或腹部疼痛時，檢查檢傷圖。</li>
+</ol>
+<p class="hint">依提供的「智慧雲端動態救護系統案件錯誤樣態審查條件」內文製作。原檔名為 111 年，內文標題為 110 年，註記 109.04.16。欄號可能隨報表版本而異，以實際表頭為準。</p>
+<p class="hint">本工具供紀錄初篩。缺失表示符合已設定的缺漏條件，待確認表示欄位不一致、需判讀補述或屬補充檢查。文字判讀採關鍵字，請核對原始紀錄。匯出目前篩選結果的分隊、序號、缺失原因、來源檔案與報表列號，請妥善保管。</p>
+</details>
+</main>
+<div id="notice" role="status" hidden></div>
+<script id="engine">"use strict";
+const fields=[
+["station","分隊","D",["分隊","分隊名稱","出勤分隊","出勤分隊名稱","所屬分隊","救護分隊","分隊別"]],
+["caseId", "序號 / 案號", "A", ["序號", "救護紀錄表編號", "案件編號", "派遣序號", "案號", "流水號", "救護序號", "案件序號", "救護紀錄表序號"]],
+["arrivalScene", "抵達現場時間", "AH", ["抵達現場時間", "到達現場時間", "到場時間", "抵達時間", "抵達現場", "到達現場"]],
+["contactTime", "接觸病患時間", "AI", ["接觸病患時間", "接觸患者時間", "接觸傷病患時間", "接觸時間", "接觸病患", "接觸患者", "接觸傷病患"]],
+["arrivalHospital", "抵達醫院時間", "AM", ["抵達醫院時間", "到達醫院時間", "到院時間", "到達醫院", "抵達醫院"]],
+["chiefComplaint", "傷病主訴群", "AR", ["傷病主訴群", "主訴群", "主訴", "傷病主訴"]],
+["traumaType", "創傷/非創傷類別", "", ["救護類別", "傷病類別", "創傷類別", "創傷/非創傷", "是否創傷", "案件類別"]],
+["patientId", "身分證字號", "R", ["身分證字號", "身份證字號", "身分證統一編號", "患者身份證字號", "患者身分證字號", "病患身分證字號", "傷病患身分證字號", "身份證", "身分證", "身分證號", "患者身分證號"]],
+["patientName", "姓名欄", "", ["傷病患姓名", "病患姓名", "患者姓名", "姓名", "傷患姓名", "病人姓名"]],
+["gender", "性別", "V", ["傷病患性別", "病患性別", "患者性別", "性別"]],
+["age", "年齡", "", ["傷病患年齡", "病患年齡", "患者年齡", "年齡", "歲數", "年齡(歲)", "患者年齡(歲)", "病患年齡(歲)"]],
+["address", "地址", "W", ["傷病患地址", "病患地址", "患者地址", "戶籍地址", "居住地址", "住址", "地址", "患者住址", "病患住址", "傷病患住址"]],
+["notes", "補述欄", "AD", ["補述欄", "補述", "情況補述", "備註", "補充說明"]],
+["criticalCase", "危急個案", "BH", ["危急個案", "是否危急個案"]],
+["respCare", "呼吸處置", "BL", ["呼吸處置", "呼吸道處置"]],
+["icuCare", "加護處置", "BQ", ["加護處置", "急救處置"]],
+["cprTime", "CPR時間", "BW", ["CPR時間", "開始CPR時間", "CPR開始時間", "心肺復甦時間", "CPR時間(分鐘)", "CPR分鐘"]],
+["traumaCare", "創傷處置", "BY", ["創傷處置", "外傷處置"]],
+["consciousness_1", "意識狀態1", "", ["意識狀態1", "第一筆意識", "意識1", "意識狀態"]],
+["consciousness_2", "意識狀態2", "", ["意識狀態2", "第二筆意識", "意識2"]],
+["bpSys_1", "第一筆收縮壓 / 血壓1", "", ["收縮壓1", "第一筆收縮壓", "血壓1", "第一筆血壓", "收縮壓(1)", "血壓(1)", "血壓", "收縮壓"]],
+["bpDia_1", "第一筆舒張壓", "", ["舒張壓1", "第一筆舒張壓", "舒張壓(1)", "舒張壓"]],
+["bpSys_2", "第二筆收縮壓 / 血壓2", "", ["收縮壓2", "第二筆收縮壓", "血壓2", "第二筆血壓", "收縮壓(2)", "血壓(2)"]],
+["bpDia_2", "第二筆舒張壓", "", ["舒張壓2", "第二筆舒張壓", "舒張壓(2)"]],
+["pulse_1", "第一筆脈搏", "", ["脈搏1", "第一筆脈搏", "脈搏次數1", "脈搏(1)", "心率1", "脈搏", "心率", "脈搏1(是否對稱)"]],
+["pulse_2", "第二筆脈搏", "", ["脈搏2", "第二筆脈搏", "脈搏次數2", "脈搏(2)", "心率2"]],
+["pulseSym_1", "脈搏是否對稱", "CI", ["脈搏是否對稱", "是否對稱", "脈搏對稱1", "第一筆脈搏對稱", "脈搏是否對稱1", "脈搏1是否對稱", "脈搏對稱", "左右對稱", "脈搏左右對稱"]],
+["rr_1", "呼吸次數1", "", ["呼吸次數1", "第一筆呼吸", "呼吸1", "呼吸(1)", "呼吸頻率1", "呼吸", "呼吸次數", "呼吸頻率", "呼吸速率1"]],
+["rr_2", "呼吸次數2", "", ["呼吸次數2", "第二筆呼吸", "呼吸2", "呼吸(2)", "呼吸頻率2", "呼吸速率2"]],
+["spo2_1", "血氧1", "", ["血氧濃度1", "第一筆血氧", "血氧1", "血氧(1)", "SpO2_1", "SpO2(1)", "SpO2 1", "血氧", "血氧濃度", "血氧飽和度1", "SpO2"]],
+["spo2_2", "血氧2", "CS", ["血氧濃度2", "第二筆血氧", "血氧2", "血氧(2)", "SpO2_2", "SpO2(2)", "SpO2 2", "血氧飽和度2"]],
+["ohcaRhythm", "到院前患者心律", "DS", ["到院前患者心律", "進階處置_OHCA到院前患者心律", "OHCA到院前患者心律", "進階處置OHCA到院前患者心律"]],
+["ohcaAirway", "進階處置_OHCA氣道處置", "DY", ["進階處置_OHCA執行氣道處置", "OHCA執行氣道處置", "OHCA氣道處置", "氣道處置", "進階處置_OHCA氣道處置"]],
+["cpOnsetTime", "症狀開始時間", "FH", ["症狀開始時間", "進階評估_症狀開始時間", "發作時間"]],
+["cpAorta", "主動脈評估", "FI", ["主動脈評估", "主動脈剝離，測量脈搏壓差≧10mmHg", "主動脈剝離", "主動脈剝離評估"]],
+["cpRales", "溼囉音評估", "FJ", ["溼囉音評估", "濕囉音評估", "濕囉音或撕裂性胸痛或背痛", "濕囉音", "溼囉音"]],
+["cpRhythm", "胸悶痛心律臆斷", "FR", ["心律臆斷", "進階處置_心律臆斷", "心電圖臆斷"]],
+["crew", "出勤人員", "", ["出勤人員", "救護人員", "執勤人員", "車組人員", "救護員等級", "出勤人員等級", "出勤人員級別"]],
+["injuryGroup", "外傷部位 / 主訴補充", "", ["外傷部位", "創傷部位", "受傷部位", "外傷評估"]],
+["bodyDiagram", "檢傷圖", "GK", ["檢傷圖", "人形圖", "人型圖"]],
+["traumaComplaint", "創傷導致的主訴群", "AT", ["創傷導致的主訴群", "創傷導致主訴群", "創傷主訴群"]],
+["flow_nc", "鼻管流量", "BM", ["鼻管流量", "氧氣鼻管流量", "鼻導管流量", "氧氣鼻導管流量"]],
+["flow_mask", "面罩流量", "BN", ["面罩流量", "氧氣面罩流量", "簡單型面罩流量"]],
+["flow_nrm", "NRM流量", "BO", ["NRM流量", "非再吸入型面罩流量", "非再吸入面罩流量"]],
+["flow_bvm", "正壓給氧流量", "BP", ["正壓給氧流量", "BVM流量", "甦醒球流量"]],
+["sizeLMA", "LMA尺寸", "EB", ["LMA尺寸", "喉罩尺寸", "I-gel尺寸"]],
+["sizeEndo", "ENDO尺寸", "EC", ["ENDO尺寸", "氣管內管尺寸", "ETT尺寸"]],
+["size", "氣道尺寸", "", ["氣道尺寸", "氣道處置尺寸", "氣道器材尺寸"]],
+["rosc", "到院前恢復心跳", "DV", ["到院前恢復心跳", "ROSC", "是否恢復自發循環"]],
+["otherCPR", "是否CPR", "GY", ["是否CPR", "是否施行CPR"]],
+["otherTime", "CPR補充時間", "GZ", ["CPR補充時間", "CPR時間(分)"]],
+["crew1", "EMT1等級", "FX", ["EMT1等級"]],
+["crew2", "EMT2等級", "FY", ["EMT2等級"]],
+["crew3", "EMT3等級", "FZ", ["EMT3等級"]],
+["crew4", "EMT4等級", "GA", ["EMT4等級"]],
+["burn", "燒燙傷圖", "GJ", ["燒燙傷圖"]],
+["gcs1", "GCS1", "CC", ["GCS1"]],
+["gcs2", "GCS2", "CD", ["GCS2"]]];
+function indexToColLetter(idx) {
+      if (idx < 0 || idx === null || idx === undefined) return '';
+      let n = idx + 1;
+      let res = '';
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        res = String.fromCharCode(65 + rem) + res;
+        n = Math.floor((n - 1) / 26);
+      }
+      return res;
+    }
+
+    const OXYGEN_FLOW_RULES = [
+      { id: 'nrm', label: '非再吸入型面罩(NRM)', aliases: ['非再吸入型氧氣面罩', '非再呼吸型氧氣面罩', '非再吸入型面罩', '非再呼吸型面罩', '非再吸入面罩', '非再呼吸面罩', '高濃度氧氣面罩', '高濃度面罩', '非再吸入', '非再呼吸', 'NRM', 'NRB'], min: 10, max: 15, rangeText: '10-15L/min' },
+      { id: 'bvm', label: '袋瓣罩甦醒球/正壓給氧', aliases: ['袋瓣罩甦醒球', '正壓給氧', '袋瓣罩', '甦醒球', 'BVM','正壓氧氣'], min: 15, max: 15, rangeText: '15L/min' },
+      { id: 'nc', label: '鼻管/鼻導管', aliases: ['氧氣鼻導管', '氧氣鼻管', '鼻導管', '鼻管', 'NC'], min: 1, max: 6, rangeText: '1-6L/min' },
+      { id: 'mask', label: '簡單型面罩', aliases: ['簡單型氧氣面罩', '簡單型面罩', '簡單面罩', '氧氣面罩', '面罩'], min: 6, max: 10, rangeText: '6-10L/min' },
+    ];
+
+    function isConsciousnessMeasurableForOHCA(raw) {
+      const s = cleanStr(raw).replace(/SpO2/ig,'');
+      if (!s) return false;
+      const upper = s.toUpperCase().replace(/\s+/g, '');
+
+      // 明確代表無反應、無意識、測不到之詞彙（有效）
+      if (/^(測不到|量不到|無法測|無法量測|無法測量|無法評估|無法判定|無反應|昏迷|無意識|無|否|U|NT|N\/A|NA|NULL|[-—─]+|\?)$/.test(upper)) {
+        return false;
+      }
+
+      // GCS 細項格式（例：E1V1M1、E1VNTM1、E4V5M6）
+      const gcsParts = upper.match(/E(\d+|NT)[\s\/\-]*V(\d+|NT)[\s\/\-]*M(\d+|NT)/);
+      if (gcsParts) {
+        const [, e, v, m] = gcsParts;
+        const isOneOrNT = (x) => x === '1' || x === 'NT';
+        return !(isOneOrNT(e) && isOneOrNT(v) && isOneOrNT(m));
+      }
+
+      // 斜線或連字號三分量（例：1/1/1、4/5/6）
+      const triple = upper.match(/^(\d+)[\/\-](\d+)[\/\-](\d+)$/);
+      if (triple) {
+        return !(triple[1] === '1' && triple[2] === '1' && triple[3] === '1');
+      }
+
+      // 含「清 / 聲 / 痛」等 AVPU 反應等級或描述
+      if (/^(A|V|P)$/.test(upper) || /清醒|嗜睡|混亂|躁動|半昏迷|意識模糊|意識不清|[清聲痛]/.test(s.replace(/無意識/g, ''))) {
+        return true;
+      }
+
+      // 單一 GCS 總分（例：3、3分 為有效；>3 分代表有反應異常）
+      const scoreMatch = upper.match(/^(?:GCS[:：]?)?(\d+)(?:分)?$/);
+      if (scoreMatch) {
+        const score = parseInt(scoreMatch[1], 10);
+        return score > 3;
+      }
+
+      return false;
+    }
+
+    /**
+     * 判斷 OHCA 患者的數值型生命徵象（血壓、舒張壓、脈搏、呼吸、血氧）是否出現可量測值（>0 或動脈點數值）
+     */
+    function isVitalNumericMeasurableForOHCA(raw) {
+      const s = cleanStr(raw).replace(/SpO2/ig,'');
+      if (!s) return false;
+      const upper = s.toUpperCase().replace(/\s+/g, '');
+
+      // 明確代表量測不到或歸零無生命徵象之標記（有效）
+      if (/^(測不到|量不到|無法測|無法量測|無法測量|無法偵測|無法評估|無法讀取|未測|無|無脈搏|無呼吸|無血壓|無心跳|無血氧|無生命徵象|NT|N\/A|NA|NULL|[-—─]+|\?)$/.test(upper)) {
+        return false;
+      }
+      if (/^(?:無脈搏|無呼吸|無血壓|無心跳|測不到|量不到|無)[\(\（\/／]?(?:測不到|量不到|無法測|無|0)?[\)\）]?$/.test(upper)) {
+        return false;
+      }
+
+      // 血壓雙值（例：0/0 視為無；120/80 視為異常可量測）
+      const bpPair = upper.match(/(\d+(?:\.\d+)?)\s*[\/／]\s*(\d+(?:\.\d+)?)/);
+      if (bpPair) {
+        return parseFloat(bpPair[1]) > 0 || parseFloat(bpPair[2]) > 0;
+      }
+
+      // 若包含任何大於 0 的數字（如脈搏 80、頸60、血氧 96、呼吸 16、血壓 120）視為有量測值
+      const nums = upper.match(/\d+(?:\.\d+)?/g);
+      if (nums) {
+        return nums.some(n => parseFloat(n) > 0);
+      }
+
+      return false;
+    }
+
+    const cats=['','OHCA 未送醫','OHCA 送醫','病患資訊','創傷處置','呼吸處置','胸悶痛評估','生命徵象','人型圖'];
+const cleanStr=s=>String(s??'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
+const norm=s=>cleanStr(s).normalize('NFKC').toUpperCase().replace(/[\s　]+/g,'');
+const canon=s=>norm(s).replace(/身份/g,'身分').replace(/溼/g,'濕').replace(/^\[?[A-Z]{1,2}\]?[.:、_-](?=[一-龥])/,'').replace(/\((?:L\/MIN|LPM|MMHG|%|次\/分(?:鐘)?|次\/MIN|BPM|公升\/分(?:鐘)?)\)$/g,'').replace(/[()_：:]/g,'');
+const blank=s=>!s||/^(?:[-—─]+|NULL|未填寫?|空白|\/)$/.test(s);
+const notDone=s=>blank(s)||/^(?:無|否|未執行|未處置|無處置|未使用|未施行|無施作|未施作|未做)$/.test(s);
+const present=s=>!blank(s)&&!/^(?:無|未送醫|未接觸|未到院|未抵達|否|不適用|N\/A|0)$/.test(s);
+function decode(buf,mode='auto'){
+ const a=new Uint8Array(buf), bom=a[0]===255&&a[1]===254?'utf-16le':a[0]===254&&a[1]===255?'utf-16be':null;
+ for(const name of mode==='auto'?bom?[bom]:['utf-8','big5']:[mode]){
+  try{const txt=new TextDecoder(name,{fatal:true}).decode(buf);
+   if(!/[\0\uFFFD]/.test(txt))return {txt,enc:name};}catch{}
+ }
+ throw Error('讀不到有效的文字，請確認檔案編碼，或另存為 UTF-8 CSV。');
+}
+function parseCSV(text){
+ let t=text.replace(/^\uFEFF/,'');
+ const hint=t.match(/^sep=([,;\t])\r?\n/i);
+ if(hint)t=t.slice(hint[0].length);
+ let counts={',':0,';':0,'\t':0},quoted=false,lines=0;
+ for(let i=0;i<t.length&&lines<10;i++){
+  const c=t[i];if(c==='"')quoted=!quoted;
+  if(!quoted){if(c==='\n')lines++;if(Object.hasOwn(counts,c))counts[c]++}
+ }
+ const sep=hint?.[1]||Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+ let rows=[], row=[], v='',line=1,start=1,inQ=false,closed=false;
+ function push(){row.push(cleanStr(v));v='';closed=false}
+ let recordNo=0;function finish(){push();recordNo++;if(row.some(Boolean))rows.push({line:start,recordNo,cells:row});row=[];start=++line}
+ for(let i=0;i<t.length;i++){
+  let c=t[i];
+  if(inQ){
+   if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else{inQ=false;closed=true}}
+   else{v+=c;if(c==='\n'||(c==='\r'&&t[i+1]!=='\n'))line++}
+  }else if(c===sep)push();
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;finish()}
+  else if(closed){if(!/\s/.test(c))throw Error('第 '+line+' 行的引號後有多餘內容，請檢查分隔符號。')}
+  else if(c==='"'){
+   if(v.trim())throw Error('第 '+line+' 行的引號格式不正確。');
+   inQ=true;v='';
+  }else v+=c;
+ }
+ if(inQ)throw Error('第 '+start+' 行開始的引號沒有結束，請修正後匯入。');
+ if(row.length||v||closed)finish();
+ if(rows.length<2)throw Error('檔案需包含表頭及至少一筆非空白資料。');
+ // 先找表頭，不讓資料列含「姓名」等字眼時取代已辨識的表頭。
+ let j=rows.findIndex(({cells})=>cells.length>1&&cells.filter(Boolean).length>=2);
+ if(j<0)j=rows.findIndex(r=>r.cells.length>1);
+ if(j>=0&&!rows[j].cells.some(k=>known.has(canon(k)))){
+  const title=rows.slice(j+1,j+8).findIndex(({cells})=>cells.filter(k=>known.has(canon(k))).length>=2);
+  if(title>=0)j+=title+1;
+ }
+ if(j<0)throw Error('找不到分隔欄位，請確認是 CSV 檔案。');
+ let headers=rows[j].cells;
+ if(headers.length>1024)throw Error('表頭超過 1,024 欄，請檢查分隔符號。');
+ let data=rows.slice(j+1);
+ if(!data.length)throw Error('表頭後沒有案件資料。');
+ for(const r of data){
+  if(r.cells.length!==headers.length)throw Error('第 '+r.line+' 行有 '+r.cells.length+' 欄，表頭為 '+headers.length+' 欄。請檢查逗號及雙引號，避免資料錯位。');
+  if(r.cells[0]===headers[0]&&headers.every((x,k)=>x===r.cells[k]))throw Error('第 '+r.line+' 行重複出現表頭，請移除後再匯入。');
+ }
+ return {headers,data,skip:j,sep};
+}
+const known=new Set(fields.flatMap(d=>d[3].map(canon)));
+const labels=Object.fromEntries(fields.map(d=>[d[0],d[1]]));
+function mapHeaders(headers){
+ const h=headers.map(canon), map={},amb=[],taken=new Set();
+ for(const [key,,letter,aliases] of fields){
+  let idx=-1;
+  const names=[...new Set(aliases.map(canon))];
+  // 優先採用患者專屬欄，避開案發地、通報人與一般識別欄。
+  if(['patientId','address'].includes(key))names.sort((a,b)=>Number(/患者|病患/.test(b))-Number(/患者|病患/.test(a)));
+  if(key==='otherTime'&&map.otherCPR>=0&&h[map.otherCPR+1]==='時間分鐘')idx=map.otherCPR+1;
+  for(const a of names){
+   if(idx>=0)break;
+   const hits=[];h.forEach((val,i)=>{if(val===a)hits.push(i)});
+   if(hits.length>1){amb.push(key);break}
+   if(hits.length===1){idx=hits[0];break}
+  }
+  if(idx<0&&!amb.includes(key)&&!['caseId','age','address','gender','patientName','patientId'].includes(key)){
+   const hits=h.map((s,i)=>[s,i]).filter(([s])=>/^(?:進階評估|進階處置|生命徵象|救護紀錄)/.test(s)&&names.some(a=>a.length>=3&&s.endsWith(a)));
+   if(hits.length===1)idx=hits[0][1];else if(hits.length>1)amb.push(key)
+  }
+  if(idx>=0&&taken.has(idx)){idx=-1;amb.push(key)}
+  if(idx>=0)taken.add(idx);
+  map[key]=idx;
+ }
+ return {map,amb};
+}
+const requirements=['','arrivalScene arrivalHospital chiefComplaint icuCare ohcaRhythm notes','arrivalHospital chiefComplaint criticalCase icuCare ohcaRhythm notes cprTime respCare ohcaAirway','contactTime gender patientName patientId address notes','contactTime chiefComplaint traumaCare notes','arrivalHospital age rr_1 rr_2 spo2_1 spo2_2 respCare','arrivalHospital chiefComplaint cpOnsetTime cpAorta cpRales cpRhythm crew|crew1|crew2|crew3|crew4','contactTime age bpSys_1 pulse_1 consciousness_1|gcs1 notes','contactTime chiefComplaint traumaComplaint|traumaType bodyDiagram'];
+function coverage(map){
+ return requirements.map(s=>s?s.split(' ').filter(k=>!k.split('|').some(a=>map[a]>=0)).map(k=>labels[k.split('|')[0]]):[]);
+}
+function years(v){
+ const m=v.match(/^(?:約)?(\d+(?:\.\d+)?)(歲|年|Y|個月|月|M|週|周|日|天|D)?(?:(\d+)個?月)?(?:(\d+)[日天])?$/);
+ if(!m)return null;
+ let n=+m[1],u=m[2]||'歲';
+ n=n*(/月|M/.test(u)?1/12:/週|周/.test(u)?7/365:/日|天|D/.test(u)?1/365:1)+Number(m[3]||0)/12+Number(m[4]||0)/365;
+ return n<=130?n:null;
+}
+function numeric(v){
+ let x=v.replace(/^(?:SPO2|血氧(?:濃度)?|呼吸(?:次數)?)[:=]?/,'').match(/^(\d+(?:\.\d+)?)(?:%|次(?:\/(?:分(?:鐘)?|MIN))?|BPM)?$/);
+ return x?+x[1]:null;
+}
+function positive(v,pattern){
+ for(const m of v.matchAll(new RegExp(pattern.source,'gi'))){
+  const prev=v.slice(Math.max(0,m.index-16),m.index),after=v.slice(m.index+m[0].length);
+  if(/^(?:CPR|AED)$/.test(m[0])&&/(?:未|無|未曾|沒有)(?:執行|使用|施行)?(?:CPR|AED)[及、與/]$/.test(prev))continue;
+  if(/^(?:未填|未記錄|未記載|未勾選|未使用)/.test(after))continue;
+  if(/(?:否認|排除|並非|非|未曾|沒有|無法|無需|不需|拒絕|拒|未|無|沒|不|NO|NOT|NON-?)(?:再|予以|予|有|明顯|進行|給予|執行|實施|施行|施予|使用|需|貼上?|接上?|置放|放置|建立|施作|持續|成功|達成|給|做|用|行|裝|接|見|發現|為|發生|接受|疑似|任何|:)*$/.test(prev))continue;
+  if(/^(?:[:=]?(?:否|未做|未使用|未執行|未施行|未實施|未施作|未達成|未成功|未恢復|陰性|無(?:$|[、,;])|FALSE)|\(-\))/.test(after))continue;
+  return true;
+ }return false;
+}
+const roscRE=/ROSC|恢復自發(?:性)?循環|恢復脈搏|恢復心跳|恢復循環/;
+function reason(n,kind){
+ if(notDone(n))return false;
+ const s=n.replace(/(?:無|未簽署|未簽|沒有|未見|否認)(?:明顯死亡|屍僵|屍斑|放棄|DNR|拒絕|拒測|拒答)/g,'');
+ if(kind==='gender')return /性別.{0,8}(無法|難以|不易|拒答|難辨)|(?:無法|難以|不易|拒答).{0,8}性別|焦屍|腐敗|無法辨識|無法判別|無法判斷|拒答/.test(s);
+ if(kind==='trauma')return /無(?:明顯)?(?:外傷|傷口|傷勢|傷痕|出血|流血|破皮|創傷)|未見(?:明顯)?(?:外傷|傷口|出血)|舊傷|已(?:自行)?(?:止血|包紮|處理)|拒絕?(?:傷口|創傷|外傷|包紮|止血|處置|治療|清洗|固定|處理)|(?:不需|無需|無法)(?:傷口)?(?:處置|處理|包紮|固定)/.test(s);
+ return /明顯死亡|屍僵|屍斑|腐敗|頭身分離|焦屍|DNR|放棄(?:急救|搶救|CPR)|家屬放棄|拒絕?(?:急救|CPR|施救)|已死亡|不施行心肺復甦|拒絕?(?:送醫|就醫)|不急救/.test(s)||(kind==='cpr'&&positive(s,roscRE));
+}
+function hasSize(s){
+ return /(?:^|尺寸[:=]?|SIZE[:=]?|#|[（(]|LMA|ENDO|ETT|I-?GEL|SGA|OPA|NPA|喉罩|氣管內管|氣道|插管|口咽|鼻咽)(?:[1-9]\d?(?:\.\d+)?|0\.[1-9]\d*|X?[SML]|[大中小])(?:MM|FR|號)?(?:$|[),、;])/.test(s);
+}
+const tokens=OXYGEN_FLOW_RULES.flatMap(r=>r.aliases.map(a=>[norm(a),r])).sort((a,b)=>b[0].length-a[0].length);
+const devices=new RegExp(tokens.map(([a])=>/^[A-Z]+$/.test(a)?'(?<![A-Z])'+a+'(?![A-Z])':a).join('|'),'g');
+function flowValue(v){
+ let s=v.replace(/(?:SPO2|FIO2|血氧|O2)[:=]?\d*(?:\.\d+)?%?/g,'').replace(/\d+(?:\.\d+)?(?:%|秒|次|分鐘|號)/g,'');
+ let m=s.match(/(-?\d+(?:\.\d+)?)(?:[-~–至到](-?\d+(?:\.\d+)?))?(?:L(?:\/(?:MIN|M|分))?|LPM|公升)/);
+ if(!m)m=s.match(/^(?:[:=(#)]|流量|每分鐘|氧氣|給氧|使用|調整至|為|\/)*(-?\d+(?:\.\d+)?)(?:[-~–至到](-?\d+(?:\.\d+)?))?(?:[)]|$|[,、;\/])/);
+ return m?[+m[1],+(m[2]??m[1])]:null;
+}
+function checkFlow(bl,get,has,add){
+ let v=bl.replace(/(?:非再吸入型面罩|氧氣鼻管|鼻管|鼻導管|面罩|NRM|BVM|正壓給氧|NC)[:=]?(?:未使用|未執行|否|無)(?=$|[,、;])/g,'').replace(/(?:未|無|不|拒絕)(?:使用|施行|給予|執行|給)?(?:氧氣)?(?:鼻導?管|非再吸入型面罩|面罩|NRM|BVM|正壓給氧|NC)/g,'');
+ let list=[];
+ for(const m of v.matchAll(devices)){
+  const r=tokens.find(([a])=>a===m[0])[1],prev=list.at(-1);
+  if(prev&&prev.rule===r&&/^[(/]*$/.test(v.slice(prev.end,m.index)))prev.end=m.index+m[0].length;
+  else list.push({rule:r,start:m.index,end:m.index+m[0].length});
+ }
+ list.forEach(({rule:r,start,end},i)=>{
+  const key='flow_'+r.id,external=get(key);
+  let part=v.slice(end,list[i+1]?.start).replace(/^[):=]*/,'');
+  let inline=flowValue(part)||(!i&&flowValue(v.slice(0,start)));
+  let separate=flowValue(external),val=separate||inline;
+  if(separate&&separate[0]===0&&separate[1]===0&&!inline){add(5,r.label+'流量為 0，請確認是否漏填',true);return}
+  if(!val){
+   if(!blank(external))add(5,r.label+'流量格式無法辨識，請核對',true);
+   else add(5,r.label+'未見流量紀錄',!has(key));
+  }else if(separate&&inline&&String(separate)!==String(inline))add(5,r.label+'流量與呼吸處置記載不一致',true);
+  else if(val[0]>val[1]||val[0]<r.min||val[1]>r.max)add(5,r.label+'流量為 '+[...new Set(val)].join('–')+' L/min，請核對操作規範（'+r.rangeText+'）',true);
+ });
+}
+const traumaRE=/穿刺傷|骨折|脫位|挫\/?擦傷|挫傷|擦傷|撕裂\/?切割傷|撕裂傷|切割傷|碎裂傷|斷肢|燒燙傷|傷燙傷/;
+const traumaPain=/胸痛|胸悶|背部疼痛|背痛|腹部疼痛|腹痛/;
+const airwayRE=/口咽|鼻咽|LMA|I-?GEL|SGA|ENDO|ETT|氣管內管|喉罩|聲門上|插管|氣切|氣道|KING|OPA|NPA|^有$|^是$|^已執行$/;
+function auditRow(row,map){
+ const issues=[],cache=Object.create(null);
+ const has=(...keys)=>keys.every(k=>map[k]>=0);
+ const get=k=>cache[k]??=has(k)?norm(row[map[k]]):'';
+ const col=k=>has(k)?'（'+indexToColLetter(map[k])+'）':'';
+ const title=k=>labels[k]+col(k);
+ const add=(cat,text,review=false)=>{if(!issues.some(e=>e.cat===cat&&e.text===text))issues.push({cat,text,review:!!review})};
+ const ar=get('chiefComplaint'),ad=get('notes'),ai=present(get('contactTime')),am=present(get('arrivalHospital')),age=years(get('age'));
+ const ohca=positive(ar,/OHCA|到院前心肺功能停止|心肺功能停止/), bq=get('icuCare'),ds=get('ohcaRhythm'),bl=get('respCare');
+ const hasCPR=positive(bq,/CPR|心肺復甦|胸外按壓/), hasAED=positive(bq,/AED|自動體外心臟電擊/);
+ const otherCPR=/^(是|有|Y|YES|TRUE|1|CPR|已執行)$/.test(get('otherCPR'));
+ const supplement=otherCPR?'，但「是否CPR」'+col('otherCPR')+'為是'+(present(get('otherTime'))?'，另有時間紀錄'+col('otherTime'):''):'';
+ if(ohca&&!am&&has('arrivalHospital','notes')&&present(get('arrivalScene'))&&!reason(ad,'ohca')){
+  const missing=[];
+  if(has('icuCare')&&notDone(bq))missing.push(title('icuCare'));
+  if(has('ohcaRhythm')&&notDone(ds))missing.push(title('ohcaRhythm'));
+  if(missing.length)add(1,missing.join('、')+'未填，補述'+col('notes')+'未見無處置原因'+supplement,otherCPR||missing.length===1||!blank(ad));
+ }
+ if(ohca&&am){
+  if(has('criticalCase')&&blank(get('criticalCase')))add(2,title('criticalCase')+'未填');
+  if(has('icuCare')&&!hasAED){
+   if(positive(ds,/AED|自動體外心臟電擊/))add(2,title('ohcaRhythm')+'記有 AED，'+title('icuCare')+'未勾選 AED');
+   else if(!/AED|未電擊/.test(ds)&&/可電擊|建議電擊|已電擊|電擊次數/.test(ds)){
+    const msg=/不可電擊心律/.test(ds)?'記載「不可電擊心律」':'有電擊相關描述';
+    add(2,'心律欄'+col('ohcaRhythm')+msg+'，'+title('icuCare')+'未勾選 AED，請確認是否使用',true);
+   }
+  }
+  if(has('icuCare','notes')&&!hasCPR&&!reason(ad,'cpr'))add(2,title('icuCare')+'未勾選 CPR，補述'+col('notes')+'未見原因'+supplement,otherCPR||!blank(ad));
+  if(hasCPR&&has('cprTime')&&blank(get('cprTime')))add(2,'已勾選 CPR，未填 CPR 時間'+col('cprTime')+(present(get('otherTime'))?'，另有時間紀錄':'') ,present(get('otherTime')));
+  const dy=get('ohcaAirway');
+  if(positive(dy,airwayRE)&&!notDone(dy)){
+   if(has('respCare')&&notDone(bl))add(2,'已記載氣道處置，'+title('respCare')+'未填');
+   const parts=dy.split(/[,、;\/]/).filter(p=>positive(p,airwayRE));
+   for(const part of parts){
+    let k=/LMA|喉罩|I-?GEL|SGA/.test(part)?'sizeLMA':/ENDO|ETT|氣管內管|插管/.test(part)?'sizeEndo':'size';
+    if(!hasSize(part)&&!hasSize(get(k))&&!(parts.length===1&&hasSize(get('size'))))add(2,'氣道處置未見'+(k==='sizeLMA'?'喉罩類':k==='sizeEndo'?'氣管內管':'器材')+'尺寸',!has(k)&&!has('size'));
+   }
+  }
+ }
+ if(ai){
+  if(has('gender','notes')&&/不明|不詳|未知/.test(get('gender'))&&!reason(ad,'gender'))add(3,'性別不明，補述未見原因',!blank(ad));
+  for(const [k,s] of [['patientName','姓名'],['patientId','身分證字號'],['address','患者住址']])if(has(k)&&blank(get(k)))add(3,s+'空白'+col(k));
+  if(positive(ar,traumaRE)&&has('traumaCare','notes')&&notDone(get('traumaCare'))&&!reason(ad,'trauma'))add(4,title('traumaCare')+'未填，補述'+col('notes')+'未見無處置原因',!blank(ad));
+ }
+ if(am&&has('respCare')){
+  if(notDone(bl)&&(age===null||age>1)){
+   const triggers=[],a=numeric(get('spo2_1')),b=numeric(get('spo2_2'));
+   if(a>0&&b>0&&a<90&&b<90)triggers.push('兩次血氧均低於 90%');
+   for(let j=1;j<=2;j++){
+    const rr=numeric(get('rr_'+j));
+    if(rr!==null&&(rr>30||rr<10))triggers.push('呼吸'+j+' 為 '+rr+' 次／分');
+   }
+   if(triggers.length)add(5,triggers.join('、')+'，呼吸處置未填'+(age===null?'，請確認年齡是否適用':''),age===null);
+  }
+  if(!notDone(bl))checkFlow(bl,get,has,add);
+ }
+ if(am&&positive(ar,/胸痛|胸悶|心臟不適/)){
+  for(const k of ['cpOnsetTime','cpAorta','cpRales'])if(has(k)&&blank(get(k)))add(6,title(k)+'未填');
+  const tp=['crew','crew1','crew2','crew3','crew4'].some(k=>positive(get(k),/(?<![A-Z])(?:TP|EMT-?P)(?![A-Z])|高級救護/));
+  if(tp&&has('cpRhythm')&&notDone(get('cpRhythm')))add(6,'出勤人員含 TP，未記載心律臆斷'+col('cpRhythm'));
+ }
+ if(ai){
+  const p=get('pulse_1'),sym=get('pulseSym_1'),bp=get('bpSys_1');
+  const cons=get('consciousness_1'),gcs=get('gcs1');
+  const refused=positive([bp,p,sym,ad].join(','),/拒測|拒絕?(?:量測|測量|測|摸|量)(?:血壓|脈搏|生命徵象)?/);
+  const radial=/橈|左右|對稱/.test(p+bp+sym),nonRadial=/摸不到|無脈搏|量測不到|測不到|頸動脈|頸\d|股動脈|股\d/.test(p+sym);
+  let sbp=bp.match(/^(?:SBP[:=]?|血壓[:=]?|橈\(?|橈動脈\(?)?(\d{1,3})(?:以上|\/|MMHG|$)/);
+  if(refused){
+   if((has('consciousness_1')||has('gcs1'))&&[cons,gcs].every(x=>blank(x)||/拒測|拒絕|未測/.test(x)))add(7,'已註記拒測，意識狀態未登載');
+  }else if(!ohca){
+   const symFilled=/(?:左右)?(?:不)?對稱/.test(p)&&!/(?:未填|未記錄|未記載|未測|未勾選)(?:是否)?(?:左右)?對稱|對稱(?:未填|未測|不明)/.test(p)||(!blank(sym)&&/^(?:是|否|有|無|Y|N|左右對稱|左右不對稱|對稱|不對稱|TRUE|FALSE|0|1)$/.test(sym));
+   if(sbp&&+sbp[1]>=80&&(age===null||age>=14)&&!nonRadial&&!symFilled&&(has('pulse_1')||has('pulseSym_1'))){
+    add(7,'收縮壓 ≥ 80 mmHg，第一筆脈搏未記載是否對稱'+(age===null?'，請確認年齡':'')+(!radial?'，請確認橈動脈是否可觸及':''),age===null||!radial);
+   }else if(/測不到|無法測|無法量測|量不到/.test(bp)&&has('pulse_1','notes')&&!/頸(?:動脈|\d)|股(?:動脈|\d)|橈(?:動脈|\d)|摸得到|摸不到|無脈搏|觸及.{0,3}動脈/.test(p+','+sym+','+ad)){
+    add(7,'血壓測不到，未見動脈觸診紀錄',!blank(ad));
+   }
+  }
+  if(ohca){
+   const restored=/^(是|有|Y|1|TRUE)$/.test(get('rosc'))||[get('rosc'),ad,bq,ds].some(x=>positive(x,roscRE));
+   let what=[];
+   for(let j=1;j<=(restored?1:2);j++){
+    if([get('consciousness_'+j),get('gcs'+j)].some(isConsciousnessMeasurableForOHCA))what.push('意識'+j);
+    for(const [k,l] of [['bpSys','血壓'],['bpDia','舒張壓'],['pulse','脈搏'],['rr','呼吸'],['spo2','血氧']])if(isVitalNumericMeasurableForOHCA(get(k+'_'+j)))what.push(l+j);
+   }
+   if(what.length)add(7,'OHCA 有可量測紀錄（'+what.join('、')+'），請確認量測及恢復循環時間',true);
+  }
+  const at=get('traumaComplaint'),tt=get('traumaType'),injury=get('injuryGroup');
+  const direct=[ar,injury].some(v=>positive(v,traumaRE)||positive(v,/血腫/));
+  const fromTrauma=positive(at,traumaPain)||positive(ar,traumaPain)&&(/^(?:有|是|Y|1|TRUE)$/.test(at)||/^(?:有|是|Y|1|TRUE|創傷|外傷)$/.test(tt)||positive(ar,/車禍|外傷|創傷|跌倒|墜落|撞擊|毆打|砸傷/));
+  const indirect=!fromTrauma&&!direct&&positive(ar,traumaPain)&&!(/非創傷|非外傷|^否$/.test(tt)||/^(否|無|非創傷)$/.test(at))&&positive(ad,/車禍|外傷|創傷|跌倒|墜落|撞擊|毆打|砸傷/);
+  const diagram=get('bodyDiagram'),burn=/燒燙傷|傷燙傷/.test(ar)&&/^(有|是|已繪製|Y|1|TRUE)$/.test(get('burn'));
+  if((direct||fromTrauma||indirect)&&has('bodyDiagram')&&(blank(diagram)||/^(無|否|0|未繪製|未畫|FALSE|N|NO)$/.test(diagram)))add(8,(indirect?'補述疑有創傷，請核對主訴及':'') +title('bodyDiagram')+'未填'+(burn?'，已有燒燙傷圖':''),indirect||burn);
+ }
+ return issues;
+}
+// 每筆案件依自己的分隊分組。傳回畫面的資料不含姓名、電話、住址或原始補述。
+function audit(data,map){
+ const cases=[],results=[];
+ let missing=0,unscoped=0;
+ for(const {line,recordNo,cells} of data){
+  const id=cleanStr(cells[map.caseId]);
+  const team=cleanStr(cells[map.station]).replace(/[\s　]+/g,' ');
+  const outside=!present(norm(cells[map.contactTime]))&&!present(norm(cells[map.arrivalHospital]))&&!(present(norm(cells[map.arrivalScene]))&&positive(norm(cells[map.chiefComplaint]),/OHCA|心肺功能停止/));
+  if(!id)missing++;
+  if(outside)unscoped++;
+  const issues=auditRow(cells,map);
+  const r={id,line:recordNo||line,issues,team:blank(norm(team))||/^(?:無|N\/A)$/.test(norm(team))?'':team,outside};
+  cases.push(r);
+  if(issues.length)results.push(r);
+ }
+ return {cases,results,missing,unscoped};
+}
+function processor(){
+ let parsed;
+ return function({buf,mode,map}){
+  if(buf){let {txt,enc}=decode(buf,mode);parsed={...parseCSV(txt),enc}}
+  const {headers,data,skip,enc}=parsed;
+  if(headers.some(h=>canon(h)==='缺失原因')&&!headers.some(h=>['接觸病患時間','傷病主訴群','抵達醫院時間'].includes(canon(h))))throw Error('這是審查結果檔，已略過。請選擇原始救護報表。');
+  let initial=mapHeaders(headers);map=map||initial.map;
+  if(!Object.entries(map).some(([k,v])=>v>=0&&!['station','caseId'].includes(k)))throw Error('找不到救護審查欄位，請確認檔案類型及編碼。');
+  const active=Object.values(map).filter(x=>x>=0);
+  if(new Set(active).size!==active.length)throw Error('同一個 CSV 欄位不可重複對應，請檢查欄位。');
+  return {map,headers,skip,enc,amb:initial.amb.filter(k=>map[k]<0),coverage:coverage(map),total:data.length,...audit(data,map)};
+ }
+}
+</script>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const put=(id,text)=>$(id).textContent=text;
+const show=(id,on)=>$(id).hidden=!on;
+const bind=(id,fn)=>$(id).onclick=fn;
+const fmt=n=>n.toLocaleString('en-US');
+const el=(tag,text,cls='')=>{let o=document.createElement(tag);o.className=cls;o.textContent=text;return o};
+let batches=[],scope=[],view=[],page=0,toast,typing,job=null,editing=null,serial=0;
+const pageSize=50;
+function sample(){
+ const columns=['序號','分隊','抵達時間','接觸病患時間','抵達醫院時間','傷病主訴群','創傷導致的主訴群','補述欄','患者姓名','患者身份證字號','患者性別','患者住址','患者年齡','危急個案','加護處置','到院前患者心律','CPR時間(分鐘)','氣道處置','LMA尺寸','ENDO尺寸','創傷處置','呼吸處置','氧氣鼻管流量(L/min)','氧氣面罩流量(L/min)','NRM流量(L/min)','正壓給氧流量(L/min)','血氧1','血氧2','呼吸1','呼吸2','血壓1','脈搏1','意識狀態1','症狀開始時間','主動脈評估','濕囉音評估','EMT1等級','EMT2等級','心律臆斷','檢傷圖','是否CPR','時間(分鐘)'];
+ const cases=[{}, {傷病主訴群:'OHCA',抵達醫院時間:''},{傷病主訴群:'OHCA',加護處置:'CPR',到院前患者心律:'AED已使用',氣道處置:'LMA',危急個案:''},{患者住址:'',患者姓名:''},{傷病主訴群:'挫/擦傷',檢傷圖:'否'},{呼吸1:'32'},{呼吸處置:'NRM','NRM流量(L/min)':'6'},{傷病主訴群:'胸痛/悶',EMT2等級:'TP'},{血壓1:'橈(80以上)/橈(80以上)',脈搏1:'80'},{傷病主訴群:'OHCA',抵達醫院時間:'',補述欄:'家屬放棄急救'},{呼吸處置:'NRM','NRM流量(L/min)':'15'},{傷病主訴群:'OHCA',是否CPR:'是','時間(分鐘)':'10',到院前患者心律:'不可電擊心律'}];
+ return [columns,...cases.map((item,i)=>{let x={分隊:i%2?'示範一隊':'示範二隊',序號:'DEMO-'+String(i+1).padStart(2,'0'),抵達時間:'09:00',接觸病患時間:'09:02',抵達醫院時間:'09:20',患者姓名:'範例',患者身份證字號:'測試代碼',患者性別:'男',患者住址:'示範地址',患者年齡:'30',危急個案:'是',傷病主訴群:'頭暈',...item};return columns.map(k=>x[k]??'')})].map(row=>row.join(',')).join('\r\n');
+}
+function notice(s){put('notice',s);show('notice',true);clearTimeout(toast);toast=setTimeout(()=>show('notice',false),2600)}
+function clearFilters(){
+ clearTimeout(typing);typing=null;
+ $('searchInput').value='';$('categoryFilter').value='0';$('kind').value='all';
+ $('source').value='';$('team').value='';
+}
+function closeMapping(){
+ editing=null;$('mapping').open=false;show('mapping',false);
+ for(const id of ['mapGrid','mapTitle','mapError','missing'])put(id,'');
+}
+function reset(){
+ cancelJob();clearFilters();closeMapping();batches=[];scope=[];view=[];page=serial=0;
+ for(const key of ['busy','results','filesBox','notice','message','encArea'])show(key,false);
+ for(const key of ['fileList','body','summary','file','message','notice','source','team','loading','empty','count'])put(key,'');
+ $('encodingSelect').value='auto';$('encBtn').setAttribute('aria-expanded','false');
+ $('rules').open=false;show('home',true);window.scrollTo(0,0)
+}
+function screen(){
+ const ready=batches.length>0;
+ show('home',!ready&&!job);show('results',ready&&!job);show('busy',!!job);
+}
+function cancelJob(){
+ if(!job)return;
+ const old=job;job=null;old.worker?.terminate();old.stop?.();screen()
+}
+function report(messages){
+ put('message',messages.join('\n'));show('message',!!messages.length);
+ if(messages.length&&!batches.length){show('encArea',true);$('encBtn').setAttribute('aria-expanded','true')}
+}
+// 唯一的背景程式來自此 HTML 內嵌程式碼，不會讀取遠端資源。
+function openWorker(){
+ let url;
+ try{
+  const source=$('engine').textContent+'\nonmessage=e=>{try{postMessage(processor()(e.data))}catch(err){postMessage({error:err.message})}}';
+  url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+  return new Worker(url);
+ }catch{return null}finally{if(url)URL.revokeObjectURL(url)}
+}
+function analyze(token,args){
+ return new Promise((resolve,reject)=>{
+  token.stop=()=>reject(Error('已取消'));
+  const fallback=()=>setTimeout(()=>{
+   if(token!==job)return;
+   try{resolve(processor()(args))}catch(e){reject(e)}
+  },15);
+  if(!token.worker)return fallback();
+  token.worker.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data);
+  token.worker.onerror=e=>{e.preventDefault();token.worker.terminate();token.worker=null;fallback()};
+  token.worker.postMessage(args)
+ });
+}
+async function digest(buf){
+ try{
+  const a=new Uint8Array(await crypto.subtle.digest('SHA-256',buf));
+  return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
+ }catch{return null}
+}
+async function sameFile(oldFile,file,buf,hash){
+ if(oldFile.file.size!==file.size)return false;
+ if(oldFile.hash&&hash)return oldFile.hash===hash;
+ const old=new Uint8Array(await oldFile.file.arrayBuffer()),next=new Uint8Array(buf);
+ return old.length===next.length&&old.every((x,i)=>next[i]===x)
+}
+async function importFiles(files,{demo=false,replace=null,map=null}={}){
+ files=Array.from(files||[]);
+ if(!files.length||job)return;
+ const token=job={worker:openWorker()},pending=[],messages=[];
+ const existing=batches.filter(f=>!f.demo||demo);
+ const mode=replace?.mode||(demo?'utf-8':$('encodingSelect').value);
+ show('message',false);screen();window.scrollTo(0,0);
+ $('progress').max=files.length;$('progress').value=0;
+ try{
+  for(const [i,file] of files.entries()){
+   if(job!==token)return;
+   put('loading','正在審查 '+(i+1)+' / '+files.length+'　'+file.name);
+   try{
+    if(!/\.csv$/i.test(file.name))throw Error('請使用 CSV 檔案。');
+    const buf=await file.arrayBuffer(),hash=await digest(buf);
+    if(job!==token)return;
+    if(replace&&replace.hash&&hash&&replace.hash!==hash)throw Error('檔案內容已改變，請重新選取檔案。');
+    if(!replace){
+     for(const prev of [...existing,...pending]){
+      if(await sameFile(prev,file,buf,hash))throw Error('內容與「'+prev.name+'」相同，已略過，沒有重複計算。');
+     }
+    }
+    if(job!==token)return;
+    const info=await analyze(token,{buf,mode,map});
+    if(job!==token)return;
+    const uid=replace?.uid||String(++serial);
+    const name=replace?.name||file.name;
+    const item={uid,name,file,hash,mode,demo,auto:replace?.auto||info.map,...info};
+    item.gaps=item.coverage.map((g,k)=>g.length?k+' '+cats[k]+'　缺少 '+g.join('、'):'').filter(Boolean);
+    item.partial=!!(item.gaps.length||item.amb.length);
+    pending.push(item);
+   }catch(e){
+    if(job!==token)return;
+    messages.push(file.name+'　'+(e instanceof DOMException?'無法讀取檔案，請重新選擇。':e.message))
+   }
+   $('progress').value=i+1
+  }
+  if(job!==token)return;
+  if(pending.length){
+   if(replace)batches=batches.map(b=>b.uid===replace.uid?pending[0]:b);
+   else batches=[...existing,...pending];
+   rebuild();
+   if(!replace&&existing.length)notice('已追加 '+pending.length+' 份檔案，顯示合併結果');
+
+  }
+  report(messages);
+ }finally{
+  token.worker?.terminate();
+  if(job===token){job=null;screen()}
+ }
+}
+function teamName(team){return team||'未填分隊'}
+const teamSort=(a,b)=>a&&b?a.localeCompare(b,'zh-Hant-TW',{numeric:true}):a?-1:b?1:0;
+function summaryCounts(rows){
+ let bad=0,check=0,hits=0;
+ for(const r of rows){
+  if(r.issues.length)hits++;
+  for(const e of r.issues)e.review?check++:bad++
+ }
+ return {total:rows.length,hits,bad,check}
+}
+function rebuild(){
+ closeMapping();clearFilters();show('filesBox',false);
+ const ids=new Map(),teams=new Map(),names=new Map();
+ const source=$('source'),team=$('team'),list=$('fileList');
+ source.replaceChildren(new Option('全部檔案（'+batches.length+'）',''));
+ list.replaceChildren();
+ for(const f of batches)names.set(f.name,(names.get(f.name)||0)+1);
+ for(const f of batches){
+  f.label=names.get(f.name)>1?f.name+' 〔檔 '+f.uid+'〕':f.name;
+  for(const r of f.cases){
+   teams.set(r.team,(teams.get(r.team)||0)+1);
+   if(r.id)ids.set(r.id,(ids.get(r.id)||0)+1)
+  }
+ }
+ const ordered=[...teams.keys()].sort(teamSort);
+ team.replaceChildren(new Option('全部分隊',''));
+ for(const t of ordered)team.add(new Option(teamName(t)+'（'+fmt(teams.get(t))+' 筆）','t'+t));
+ for(const f of batches){
+  for(const r of f.cases)r.repeated=!!r.id&&ids.get(r.id)>1;
+  source.add(new Option(f.label+'（'+fmt(f.total)+' 筆）',f.uid));
+  const entry=el('div','','entry row'),left=el('div',''),actions=el('div','','inline');
+  const adjust=el('button','欄位對應'),remove=el('button','移除');
+  adjust.onclick=()=>openMapping(f);
+  remove.onclick=()=>{
+   batches=batches.filter(x=>x!==f);
+   if(!batches.length)return reset();
+   report([]);rebuild();show('filesBox',true);notice('已移除選取的檔案')
+  };
+  const c=summaryCounts(f.cases),ts=[...new Set(f.cases.map(r=>r.team))].sort(teamSort).map(teamName);
+  left.append(el('b',f.label),el('small',ts.join('、')+'　·　'+f.enc.toUpperCase()+'　·　'+f.headers.length+' 欄　·　共 '+c.total+' 筆，篩出 '+c.hits+' 筆，缺失 '+c.bad+' 項，待確認 '+c.check+' 項'));
+  if(f.partial||f.map.station<0||f.skip)left.append(el('small',[f.map.station<0?'未對應分隊欄':'',f.gaps.length?f.gaps.length+' 類對應不全':'',f.amb.length?'有重複表頭':'',f.skip?'已略過表頭前 '+f.skip+' 列':''].filter(Boolean).join('、'),'bad'));
+  actions.append(adjust,remove);entry.append(left,actions);list.append(entry);
+ }
+ put('file',batches[0].demo?'模擬資料，匯入報表後自動清除範例':batches.length+' 份報表　·　'+ordered.filter(Boolean).length+' 個分隊　·　共 '+fmt(batches.reduce((n,b)=>n+b.total,0))+' 筆');
+ $('add').textContent=batches[0].demo?'匯入正式報表':'＋ 追加檔案';
+ selectScope()
+}
+function selectScope(){
+ const byFile=$('source').value,byTeam=$('team').value;
+ scope=[];let outside=0,noTeam=0,noID=0,repeated=0,partial=0;
+ for(const f of batches){
+  if(byFile&&f.uid!==byFile)continue;
+  let included=false;
+  for(const r of f.cases){
+   if(byTeam&&byTeam!=='t'+r.team)continue;
+   included=true;
+   if(r.outside)outside++;if(!r.team)noTeam++;if(!r.id)noID++;if(r.repeated)repeated++;
+   scope.push({...r,source:f.label});
+  }
+  if(included&&f.partial)partial++
+ }
+ scope.sort((a,b)=>a.team===b.team?0:teamSort(a.team,b.team));
+ const counts=summaryCounts(scope);
+ for(const [i,n] of Object.entries(counts))put(i,fmt(n));
+ const notes=[];
+ if(!scope.length)notes.push('這份檔案沒有選取分隊的案件');
+ else if(partial)notes.push(partial+' 份欄位不全，僅審查可判斷項目');
+ else notes.push('8 類主要欄位已對應');
+ if(noTeam)notes.push(noTeam+' 筆未填分隊，已獨立分組');
+ if(noID)notes.push(noID+' 筆缺少序號，以列號識別');
+ if(repeated)notes.push(repeated+' 筆序號重複，保留各筆供核對');
+ if(outside)notes.push(outside+' 筆不符合審查前提');
+ put('summary',notes.join('。'));$('status').classList.toggle('warn',!!(partial||noTeam||noID||repeated));
+ filter()
+}
+function populate(mapping){
+ const grid=$('mapGrid');grid.replaceChildren();put('mapError','');
+ const template=document.createElement('select');
+ template.add(new Option('未對應','-1'));
+ editing.headers.forEach((name,i)=>template.add(new Option('('+indexToColLetter(i)+') '+(name||'空白表頭'),String(i))));
+ for(const [k,label] of fields){
+  const n=el('label',label);let select=template.cloneNode(true);select.dataset.key=k;select.value=mapping[k];
+  n.append(select);grid.append(n);
+ }
+}
+function openMapping(f){
+ editing=f;show('mapping',true);$('mapping').open=true;
+ put('mapTitle','欄位對應　'+f.label);
+ put('missing',[...f.gaps,f.map.station<0?'未對應分隊欄，將列入「未填分隊」':'',f.amb.length?'請確認　'+f.amb.map(k=>labels[k]).join('、'):''].filter(Boolean).join('\n'));
+ populate(f.map);$('mapping').scrollIntoView()
+}
+function filter(){
+ clearTimeout(typing);typing=null;
+ const q=norm($('searchInput').value),cat=+$('categoryFilter').value,kind=$('kind').value;
+ view=[];page=0;
+ for(const r of scope){
+  if(!r.issues.length)continue;
+  const idMatch=!q||norm(r.id).includes(q)||norm(teamName(r.team)).includes(q);
+  const issues=r.issues.filter(e=>(!cat||e.cat===cat)&&(kind==='all'||e.review===(kind==='review'))&&(idMatch||norm(cats[e.cat]+e.text).includes(q)));
+  if(issues.length)view.push({...r,issues})
+ }
+ render()
+}
+function render(){
+ const first=page*pageSize,last=Math.min(view.length,first+pageSize),body=$('body');body.replaceChildren();
+ for(const r of view.slice(first,last)){
+  const tr=el('tr',''),td=el('td',''),number=el('td',r.id||'未提供序號');
+  number.append(el('small',r.source+' · 第 '+r.line+' 列'));
+  if(r.repeated)number.append(el('small','重複序號，請核對','bad'));
+  tr.append(el('td',teamName(r.team)),number,td);
+  r.issues.forEach((e,i)=>{
+   let div=el('div','','issue'),txt=el('div','');
+   txt.append(el('span',e.review?'待確認':'缺失','tag '+(e.review?'review':'bad')),el('span',cats[e.cat],'cat'),el('span',e.text,'desc'));
+   div.append(el('span',(i+1)+'.','num'),txt);td.append(div);
+  });body.append(tr)
+ }
+ show('empty',!view.length);
+ put('empty',!scope.length?'選取的分隊與檔案沒有交集，請調整篩選條件。':scope.some(r=>r.issues.length)?'目前的篩選條件沒有符合項目。':scope.every(r=>r.outside)?'沒有符合審查前提的案件。':'可檢查的項目未發現缺失或待確認事項。');
+ put('count',(view.length?'顯示 '+(first+1)+'–'+last+' 筆，共 '+fmt(view.length)+' 筆・':'')+'複製與匯出包含篩選後的所有頁面');
+ show('pages',view.length>pageSize);put('page',(page+1)+' / '+Math.ceil(view.length/pageSize));
+ $('prev').disabled=page===0;$('next').disabled=last>=view.length;
+ $('copyBtn').disabled=$('exportBtn').disabled=!view.length;
+}
+const safeCell=v=>{let s=String(v).replace(/[\x00-\x1f\x7f]/g,' ');return /^[=+@-]/.test(s.normalize('NFKC').trimStart())?"'"+s:s};
+const quote=s=>'"'+s.replace(/"/g,'""')+'"';
+function exportName(){
+ const t=$('team').value,unit=t?teamName(t.slice(1)):'全部分隊';
+ const source=batches.find(f=>f.uid===$('source').value);
+ return (unit+'_'+(source?source.name.replace(/[.]csv$/i,'')+'_':'')+'救護案件審查結果.csv').replace(/[\\/:*?"<>|]/g,'_')
+}
+function output(csv){
+ const sep=csv?',':'\t';
+ const lines=[['分隊','序號','缺失原因','來源檔案','報表列號'].join(sep)];
+ for(const r of view){
+  const reasons=r.issues.map((e,i)=>(i+1)+'. ['+(e.review?'待確認':'缺失')+'｜'+cats[e.cat]+'] '+e.text).join(csv?'\n':'；');
+  const cells=[safeCell(teamName(r.team)),safeCell(r.id||'未提供序號'),reasons,safeCell(r.source),String(r.line)];
+  lines.push((csv?cells.map(quote):cells).join(sep));
+ }
+ return (csv?'\uFEFF':'')+lines.join('\r\n');
+}
+function refresh(){if(typing){clearTimeout(typing);typing=null;filter()}return view.length>0}
+bind('exportBtn',()=>{
+ if(!refresh())return;
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([output(true)],{type:'text/csv;charset=utf-8'}));a.href=url;
+ a.download=exportName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+});
+bind('copyBtn',async()=>{
+ if(!refresh())return;
+ const t=output(false);let ok=false;
+ try{await navigator.clipboard.writeText(t);ok=true}catch{
+  let n=document.createElement('textarea');n.value=t;n.style.cssText='position:fixed;opacity:0;top:0';document.body.append(n);n.select();try{ok=document.execCommand('copy')}catch{}n.remove();
+ }
+ notice(ok?'已複製篩選結果':'瀏覽器不允許複製，請使用匯出 CSV。')
+});
+bind('showMap',()=>{const open=$('filesBox').hidden;show('filesBox',open);if(!open)closeMapping()});
+bind('closeFiles',()=>{show('filesBox',false);closeMapping()});
+bind('dismiss',closeMapping);
+bind('resetMap',()=>populate(editing.auto));
+bind('apply',()=>{
+ const map={},used=new Map();
+ for(const s of $('mapGrid').querySelectorAll('select')){
+  const k=s.dataset.key,i=+s.value;
+  if(i>=0&&used.has(i)){put('mapError','「'+labels[used.get(i)]+'」與「'+labels[k]+'」重複對應，請擇一。');return}
+  if(i>=0)used.set(i,k);map[k]=i;
+ }
+ importFiles([editing.file],{map,replace:editing,demo:editing.demo})
+});
+for(let i=1;i<cats.length;i++)$('categoryFilter').add(new Option(i+' '+cats[i],String(i)));
+$('categoryFilter').onchange=$('kind').onchange=filter;
+$('team').onchange=$('source').onchange=selectScope;
+bind('all',()=>{clearFilters();selectScope()});
+$('searchInput').oninput=()=>{clearTimeout(typing);typing=setTimeout(()=>{typing=null;filter()},130)};
+for(const [id,step] of [['prev',-1],['next',1]])bind(id,()=>{page+=step;render();document.querySelector('.tools').scrollIntoView()});
+bind('reuploadBtn',reset);bind('cancel',cancelJob);
+bind('loadSampleBtn',()=>importFiles([new File([sample()],'模擬案件.csv',{type:'text/csv'})],{demo:true}));
+bind('encBtn',()=>{const open=$('encArea').hidden;show('encArea',open);$('encBtn').setAttribute('aria-expanded',String(open))});
+bind('dropZone',()=>$('csvInput').click());
+bind('add',()=>$('csvInput').click());
+$('csvInput').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';importFiles(files)};
+let dragDepth=0;
+document.addEventListener('dragenter',e=>{
+ if(!job&&e.dataTransfer.types.includes('Files')){e.preventDefault();dragDepth++;document.body.classList.add('dragging')}
+});
+document.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;document.body.classList.remove('dragging')}});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;document.body.classList.remove('dragging');importFiles(e.dataTransfer.files)});
+</script>
+</body>
+</html>
